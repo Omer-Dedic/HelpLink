@@ -1,5 +1,5 @@
 name: help_link_designed
-description: "A new Flutter project."
+description: "HelpLink - aplikacija za prevenciju nasilja nad ženama i hitnu pomoć."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -31,20 +31,44 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
   url_launcher: ^6.3.1
   shared_preferences: ^2.2.0
   geolocator: ^10.1.0        # Za lokaciju
-  flutter_background_messenger: ^0.0.1
+  helplink_sms:                     # SMS i iz pozadinskog servisa (lokalni plugin)
+    path: packages/helplink_sms
   permission_handler: ^11.0.1 # Za upravljanje dozvolama
+
+  # Zaštitne funkcije
+  sensors_plus: ^7.0.0              # Akcelerometar i žiroskop (detekcija pada)
+  volume_controller: ^3.4.0         # Tajni okidač (tipke za zvuk) i max. jačina alarma
+  audioplayers: ^6.5.0              # Zvuk SOS alarma
+  torch_light: ^1.1.0               # Blicanje LED lampe (Morse SOS)
+  flutter_local_notifications: ^20.0.0  # Medicinska kartica na zaključanom ekranu
+  flutter_foreground_task: ^10.0.0  # Rad u pozadini (tajmer, SMS praćenje)
+  crypto: ^3.0.6                    # Hash PIN-a
+
+  # Offline mape
+  flutter_map: ^8.2.0
+  latlong2: ^0.9.1
+  http: ^1.5.0
+  path_provider: ^2.1.5
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
+  flutter_native_contact_picker: ^0.0.11
+
+# path_provider_android 2.3+ koristi JNI i traži instaliran Android NDK.
+# Verzija 2.2.23 radi isto, bez NDK-a. Ukloniti kada se NDK instalira.
+dependency_overrides:
+  path_provider_android: 2.2.23
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_launcher_icons: ^0.13.1
+  flutter_launcher_icons: ^0.14.4  # dart run flutter_launcher_icons
 
   # The "flutter_lints" package below contains a set of recommended lints to
   # encourage good coding practices. The lint set provided by the package is
@@ -52,6 +76,7 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+  flutter_native_splash: ^2.4.6   # dart run flutter_native_splash:create
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -65,7 +90,6 @@ flutter:
   uses-material-design: true
 
   assets:
-    - assets/logoetsbi.png
     - assets/LogoHelpLink.png
 
   # To add assets to your application, add an assets section, like this:
@@ -98,8 +122,28 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+# Ikona: bijelo srce na brend crvenoj.
+# assets/icon/heart_foreground.png je očišćena verzija assets/appIconMark.png
+# (uklonjen poluprozirni šum, srce smanjeno na ~56% da stane u Android safe zonu).
 flutter_launcher_icons:
   android: "launcher_icon"
+  image_path: "assets/appIcon.png"            # stari launcheri (Android < 8)
+  adaptive_icon_background: "#942625"
+  adaptive_icon_foreground: "assets/icon/heart_foreground.png"
+  adaptive_icon_foreground_inset: 0           # razmak je već u slici
+  adaptive_icon_monochrome: "assets/icon/heart_foreground.png"  # Android 13 tematske ikone
   ios: true
-  image_path: "assets/appIcon.png"
+  image_path_ios: "assets/icon/heart_foreground.png"
+  remove_alpha_ios: true                      # iOS ikona ne smije imati providnost
+  background_color_ios: "#942625"
   min_sdk_android: 21
+
+# Početni ekran (splash): srce na crvenoj, isto u svijetlom i tamnom načinu.
+flutter_native_splash:
+  color: "#942625"
+  image: assets/icon/heart_foreground.png
+  android_12:
+    image: assets/icon/heart_foreground.png
+    color: "#942625"
+  ios: true
+  android: true
