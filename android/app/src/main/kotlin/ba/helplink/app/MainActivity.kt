@@ -1,4 +1,4 @@
-package com.example.help_link_designed
+package ba.helplink.app
 
 import io.flutter.embedding.android.FlutterActivity
 

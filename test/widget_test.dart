@@ -1,30 +1,46 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:help_link_designed/main.dart';
+import 'package:help_link_designed/data/blog_articles.dart';
+import 'package:help_link_designed/services/location_service.dart';
+import 'package:help_link_designed/services/morse_alarm_service.dart';
+import 'package:help_link_designed/services/sms_service.dart';
+import 'package:help_link_designed/services/sos_service.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  test('SOS Morse obrazac traje 6,8 s (··· ‒‒‒ ···)', () {
+    final total = MorseAlarmService.sosPattern.fold<int>(0, (s, e) => s + e.$2);
+    expect(total, 6800);
+    expect(MorseAlarmService.sosPattern.where((e) => e.$1).length, 9);
+  });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  test('Generator zvuka pravi ispravan WAV', () {
+    final wav = ToneGenerator.beep(100);
+    expect(String.fromCharCodes(wav.sublist(0, 4)), 'RIFF');
+    expect(String.fromCharCodes(wav.sublist(8, 12)), 'WAVE');
+    expect(wav.length, 44 + (ToneGenerator.sampleRate * 0.1).round() * 2);
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+  test('Automatske poruke su bez dijakritika i staju u jedan SMS', () {
+    final p = GeoPoint(43.856300, 18.413100, DateTime(2026, 1, 1, 12, 30));
+    for (final reason in SosReason.values) {
+      final msg = SosMessages.auto(reason, p);
+      expect(msg, isNot(matches(RegExp('[čćđšžČĆĐŠŽ]'))));
+      expect(msg.length, lessThanOrEqualTo(160), reason: msg);
+    }
+    expect(SmsService.ascii('Čuvaj se, đače'), 'Cuvaj se, djace');
+  });
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  test('Članci bloga imaju jedinstvene ID-eve i poznate kategorije', () {
+    final ids = blogArticles.map((a) => a.id).toSet();
+    expect(ids.length, blogArticles.length);
+    for (final a in blogArticles) {
+      expect(blogCategories.contains(a.category), isTrue, reason: a.id);
+    }
+  });
+
+  test('Naziv smjera', () {
+    expect(LocationService.bearingName(0), 'sjever');
+    expect(LocationService.bearingName(90), 'istok');
+    expect(LocationService.bearingName(-135), 'jugozapad');
   });
 }

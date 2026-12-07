@@ -1,0 +1,22 @@
+name: helplink_sms
+description: "Slanje SMS-a na Androidu preko application contexta - radi i u pozadinskom servisu (bez Activity-ja)."
+version: 0.1.0
+publish_to: 'none'
+
+environment:
+  sdk: ^3.10.1
+  flutter: '>=3.3.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: ba.helplink.helplink_sms
+        pluginClass: HelplinkSmsPlugin
